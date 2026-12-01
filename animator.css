@@ -2,13 +2,20 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 100%; height: 100%; overflow: hidden; }
+/* The page itself is the app's dark ground, so nothing white shows around
+   it (Safari's bars, overscroll, the area by the Dynamic Island). */
+html, body { background: var(--ui-bg); }
+/* Browsers without color-mix() get the plain dark ground. */
+@supports not (color: color-mix(in oklab, red, blue)) {
+  html, body { background: #04080a; }
+}
 
 /* ── Theme: the UI colour ────────────────────────────────────────────────
    --ui comes from Settings (set inline on .app and each game screen); every
    other shade is mixed from it, so one colour themes the whole app. */
 
-.app, .game-screen {
-  --ui: #00E5FF;
+:root { --ui: #00E5FF; }
+:root, .app, .game-screen {
   --ui-bg: color-mix(in oklab, var(--ui) 4%, #030507);
   --ui-dim: color-mix(in oklab, var(--ui) 72%, #030507);
   --ui-faint: color-mix(in oklab, var(--ui) 38%, #030507);
@@ -24,6 +31,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-direction: column;
   width: 100vw;
   height: 100vh;
+  /* dvh: the visible height (on phones, not counting the browser's bars). */
+  height: 100dvh;
   background: var(--ui-bg);
   color: var(--ui);
   font-family: Archivo, system-ui, sans-serif;
@@ -74,7 +83,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 18px;
-  padding: 8px 20px;
+  padding: max(8px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--ui-faint);
   text-shadow: var(--ui-glow);
 }
@@ -446,8 +455,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .game-exit {
   position: absolute;
-  top: 72px;
-  right: 18px;
+  top: calc(72px + env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
   text-shadow: 0 0 6px color-mix(in srgb, var(--ui) 45%, transparent);
 }
 
@@ -460,7 +469,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   align-items: flex-start;
   justify-content: center;
   overflow-y: auto;
-  padding: 32px 24px;
+  padding: max(32px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   color: var(--ui);
   background: var(--ui-bg);
   font-family: Archivo, system-ui, sans-serif;
@@ -888,9 +897,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .controls-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* ── Touch controls (rides on touch screens) ────────────────────────────────
-   A d-pad in one bottom corner and BOOST in the other (.pad-right swaps
-   them). Shown only where the main pointer is a finger. game_loop.mjs sets
-   data-on on each while it's pressed. */
+   A joystick in one bottom corner and JUMP above BOOST in the other
+   (.pad-right swaps them). Shown only where the main pointer is a finger.
+   game_loop.mjs moves the knob and sets data-on while a control is held. */
 
 .touch-pad { display: none; }
 @media (pointer: coarse) {
@@ -910,7 +919,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   }
 }
 .touch-pad.pad-right { flex-direction: row-reverse; }
-.dpad, .boost-btn {
+.boost-btn {
   pointer-events: auto;
   touch-action: none;
   user-select: none;
@@ -922,43 +931,57 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: 1px solid var(--ui-faint);
   text-shadow: var(--ui-glow);
 }
-/* Three by three: arrows on the edges, an empty middle. */
-.dpad {
+/* The joystick: a ring with a knob that follows the thumb (game_loop.mjs
+   moves it) and springs back; faint hints say what each direction does. */
+.stick {
   position: relative;
-  width: clamp(140px, 34vmin, 190px);
+  width: clamp(140px, 36vmin, 190px);
   aspect-ratio: 1;
   border-radius: 50%;
-  display: grid;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
 }
-.dpad::after {
+.stick::before {
   content: "";
   position: absolute;
-  inset: 36%;
+  inset: 32%;
   border: 1px dashed var(--ui-faint);
   border-radius: 50%;
 }
-.dpad-arrow {
+.stick-knob {
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ui) 22%, var(--ui-bg));
+  border: 2px solid var(--ui);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ui) 40%, transparent);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stick.held .stick-knob { transition: none; background: var(--ui); }
+.stick-hint { position: absolute; font: 600 12px Archivo, system-ui, sans-serif; color: var(--ui-dim); }
+.stick-hint-left { left: 9%; top: 50%; transform: translateY(-50%); font-size: 18px; }
+.stick-hint-right { right: 9%; top: 50%; transform: translateY(-50%); font-size: 18px; }
+.stick-hint-down { left: 50%; bottom: 6%; transform: translateX(-50%); }
+.stick[data-on~="left"] .stick-hint-left,
+.stick[data-on~="right"] .stick-hint-right,
+.stick[data-on~="brake"] .stick-hint-down { color: var(--ui); }
+@media (prefers-reduced-motion: reduce) { .stick-knob { transition: none; } }
+
+/* JUMP above BOOST, on the other side. */
+.touch-buttons { display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
+.stick, .jump-btn { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; color: var(--ui); background: color-mix(in srgb, var(--ui-bg) 70%, transparent); border: 1px solid var(--ui-faint); text-shadow: var(--ui-glow); }
+.jump-btn {
+  width: clamp(74px, 19vmin, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  font: 600 11px Archivo, system-ui, sans-serif;
-  border-radius: 50%;
+  font: 700 clamp(16px, 4vmin, 20px) Rajdhani, system-ui, sans-serif;
+  letter-spacing: 0.04em;
 }
-.dpad-glyph { font-size: 22px; line-height: 1; }
-.dpad-label { color: var(--ui-dim); }
-.dpad-up { grid-area: 1 / 2; }
-.dpad-left { grid-area: 2 / 1; }
-.dpad-right { grid-area: 2 / 3; }
-.dpad-down { grid-area: 3 / 2; flex-direction: column-reverse; }
-.dpad[data-on~="jump"] .dpad-up,
-.dpad[data-on~="left"] .dpad-left,
-.dpad[data-on~="right"] .dpad-right,
-.dpad[data-on~="brake"] .dpad-down { background: var(--ui); color: var(--ui-ink); text-shadow: none; }
-.dpad[data-on~="jump"] .dpad-up .dpad-label,
-.dpad[data-on~="brake"] .dpad-down .dpad-label { color: var(--ui-ink); }
+.jump-btn[data-on="jump"] { background: var(--ui); color: var(--ui-ink); text-shadow: none; }
 .boost-btn {
   width: clamp(104px, 26vmin, 140px);
   aspect-ratio: 1;
@@ -976,20 +999,33 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 
 @media (max-width: 760px) {
   /* Editor: the code above the drawing, each with its share of the height. */
-  .editor-head { padding: 8px 14px; gap: 6px 12px; }
+  .editor-head { padding: max(8px, env(safe-area-inset-top)) 14px 8px; gap: 6px 12px; }
   .editor-brand { font-size: 22px; }
   .editor-label { display: none; }
   .editor-play { min-height: 38px; font-size: 18px; padding: 0 14px; }
-  .editor-body { flex-direction: column; }
+  /* The editor scrolls as a page: code, then a square scope, then the
+     controls under it, then the launch card. */
+  html, body { overflow: auto; height: auto; }
+  /* ...but not while a game screen covers the editor. */
+  html:has(.game-screen), html:has(.game-screen) body { overflow: hidden; height: 100%; }
+  .game-menu { overscroll-behavior: contain; }
+  .app { width: 100%; height: auto; min-height: 100dvh; }
+  .editor-body { flex-direction: column; flex: none; }
   .code-col {
     width: 100%;
     min-width: 0;
     max-width: none;
-    height: 40%;
+    height: 46dvh;
     border-right: 0;
     border-bottom: 1px solid var(--ui-faint);
   }
-  .canvas-area { padding: 12px; gap: 12px; }
+  .canvas-area { flex: none; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); gap: 12px; overflow: visible; }
+  /* The scope sizes from its width here (size containment would collapse
+     an auto height), with the canvas square on top and the controls under
+     it instead of over it. */
+  .editor-scope { flex: none; flex-direction: column; container-type: inline-size; padding-bottom: 12px; }
+  .editor-scope .canvas { width: 100cqw; height: 100cqw; }
+  .controls { position: static; width: auto; margin: 0 12px; max-width: none; }
   .launch-card { padding: 12px 14px; gap: 12px; }
   .launch-sub { display: none; }
   .launch-play { min-height: 52px; }
@@ -1001,8 +1037,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   .term { padding-bottom: 76px; }
   .term-list .term-cols, .term-list .term-row { grid-template-columns: 30px minmax(0, 1fr) 46px minmax(0, 92px); padding: 0 8px; }
   .term-list .term-row .c1 { font-size: 17px; }
-  /* Settings rows: names wrap rather than cut off; a shorter volume slider. */
-  .set-row .c1 { white-space: normal; overflow: visible; }
+  /* Settings rows: names wrap rather than cut off, and descriptions wrap in
+     a column of at most 45%, so the two never overlap. */
+  .set-row { grid-template-columns: 32px minmax(0, 1fr) minmax(0, max-content); }
+  .set-row .c1 { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  .set-row .term-cell:last-child { max-width: 45vw; white-space: normal; line-height: 1.3; padding: 6px 0; }
   .set-slider { width: 28vw; }
   .term-ride {
     position: fixed;
