@@ -40,6 +40,42 @@ html, body { background: var(--ui-bg); }
   font-family: Archivo, system-ui, sans-serif;
   font-size: 14px;
 }
+/* The editor in the game menu's terminal look: text glows in its own
+   colour, a wash of the UI colour blooms from the middle and slowly drifts
+   and breathes, the corners fall darker, and now and then the header and
+   launch card blip. The overlays never take clicks, sit under the game
+   screens (100) and over the editor's own layers, and only move by
+   transform and opacity. The code glows more gently, to stay sharp. */
+.app {
+  text-shadow: 0 0 6px color-mix(in srgb, var(--ui) 45%, transparent), 0 0 18px color-mix(in srgb, var(--ui) 18%, transparent);
+}
+.app .cm-editor { text-shadow: 0 0 4px color-mix(in srgb, var(--ui) 30%, transparent); }
+.app::before, .app::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: 25;
+}
+.app::before {
+  inset: -12%;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--ui) 10%, transparent), transparent 62%);
+  animation: wash-drift 22s ease-in-out infinite alternate;
+}
+.app::after {
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 72%, rgba(0, 0, 0, 0.28) 100%);
+}
+@keyframes wash-drift {
+  0% { transform: translate(-4%, -2%) scale(1); opacity: 0.75; }
+  50% { transform: translate(3%, 2%) scale(1.06); opacity: 1; }
+  100% { transform: translate(5%, -3%) scale(1.02); opacity: 0.85; }
+}
+.app .editor-head, .app .launch-card { animation: glitch 14s steps(1) infinite; }
+.app .launch-card { animation-delay: -6s; }
+.app[data-glitch="off"] .editor-head, .app[data-glitch="off"] .launch-card { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app::before, .app .editor-head, .app .launch-card { animation: none; }
+}
 .editor-body { flex: 1; min-height: 0; display: flex; }
 
 /* Left column: the code editor. */
