@@ -57,6 +57,68 @@ html, body { background: var(--ui-bg); }
    state; hiding it gives the right column the full width. */
 .app.code-hidden .code-col { display: none; }
 
+/* ── Buttons: the clipped chassis (design B2) ───────────────────────────── */
+/* Every button is a panel with its top-left and bottom-right corners cut.
+   ::before is the fill and ::after the hairline frame, a one-pixel ring
+   traced along the same cut shape, so the diagonals are framed too and it
+   sits over any background. A button sets --cut (corner size), --fill and
+   --frame. The button itself isn't clipped, so its glow (a drop-shadow,
+   which follows the painted shape) and focus ring still show. */
+.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start {
+  --cut: 7px;
+  --fill: transparent;
+  --frame: var(--ui-faint);
+  position: relative;
+  isolation: isolate;
+  background: none;
+  border: 0;
+}
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::before,
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::before {
+  background: var(--fill);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::after {
+  background: var(--frame);
+  clip-path: polygon(evenodd,
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.41px) 1px, 1px calc(var(--cut) + 0.41px), 1px calc(100% - 1px), calc(100% - var(--cut) - 0.41px) calc(100% - 1px), calc(100% - 1px) calc(100% - var(--cut) - 0.41px), calc(100% - 1px) 1px, calc(var(--cut) + 0.41px) 1px);
+}
+/* Filled buttons (the main action in each place). */
+.text-btn.primary, .editor-play, .launch-play, .term-ride, .entry-start {
+  --fill: var(--ui);
+  --frame: var(--ui);
+}
+:is(.text-btn.primary, .editor-play, .launch-play, .term-ride, .entry-start):hover:not(:disabled) {
+  --fill: color-mix(in oklab, var(--ui) 82%, #ffffff);
+  --frame: color-mix(in oklab, var(--ui) 82%, #ffffff);
+}
+:is(.text-btn, .icon-btn):not(.primary):hover:not(:disabled) { --fill: var(--ui-wash); --frame: var(--ui); }
+/* Keyboard focus: the frame lights and the button glows along its shape. */
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start):focus-visible {
+  outline: none;
+  --frame: var(--ui);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ui) 80%, transparent));
+}
+:is(.text-btn, .icon-btn):not(.primary):focus-visible { --fill: var(--ui-wash); }
+/* Filled ones also get a ring standing off the shape, so focus reads on
+   top of the fill. */
+:is(.text-btn.primary, .editor-play, .launch-play, .term-ride, .entry-start):focus-visible::after {
+  inset: -4px;
+  --cut-out: calc(var(--cut) + 1.66px);
+  clip-path: polygon(evenodd,
+    var(--cut-out) 0, 100% 0, 100% calc(100% - var(--cut-out)), calc(100% - var(--cut-out)) 100%, 0 100%, 0 var(--cut-out), var(--cut-out) 0,
+    calc(var(--cut-out) + 0.83px) 2px, 2px calc(var(--cut-out) + 0.83px), 2px calc(100% - 2px), calc(100% - var(--cut-out) - 0.83px) calc(100% - 2px), calc(100% - 2px) calc(100% - var(--cut-out) - 0.83px), calc(100% - 2px) 2px, calc(var(--cut-out) + 0.83px) 2px);
+  background: var(--ui);
+}
+
 /* A small square button: playback, and hiding/showing the code. */
 .icon-btn {
   display: inline-flex;
@@ -65,16 +127,12 @@ html, body { background: var(--ui-bg); }
   min-width: 34px;
   min-height: 34px;
   padding: 0 8px;
-  background: none;
   color: var(--ui);
-  border: 1px solid var(--ui-faint);
   font: 600 14px Archivo, system-ui, sans-serif;
   line-height: 1;
   cursor: pointer;
   text-shadow: var(--ui-glow);
 }
-.icon-btn:hover { background: var(--ui-wash); }
-.icon-btn:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
 
 /* ── Icons (the user's Feather set, icons.gleam) ─────────────────────────── */
 
@@ -117,12 +175,9 @@ html, body { background: var(--ui-bg); }
   font: 700 20px Rajdhani, system-ui, sans-serif;
   letter-spacing: 0.02em;
   color: var(--ui-ink);
-  background: var(--ui);
-  border: 0;
   cursor: pointer;
+  --cut: 10px;
 }
-.editor-play:hover { background: color-mix(in oklab, var(--ui) 82%, #ffffff); }
-.editor-play:focus-visible { outline: 2px dashed var(--ui); outline-offset: 3px; }
 /* On a computer the launch card invites you in until the first ride. */
 .editor-play.until-played { display: none; }
 /* Phone-only parts of the header (shown in the small-screen rules). */
@@ -412,13 +467,11 @@ html, body { background: var(--ui-bg); }
   padding: 0 clamp(18px, 2.4vw, 32px);
   font: 700 clamp(22px, 2.2vw, 28px) Rajdhani, system-ui, sans-serif;
   color: var(--ui-ink);
-  background: var(--ui);
-  border: 0;
   cursor: pointer;
   text-shadow: none;
+  --cut: 14px;
 }
-.launch-play:hover { background: color-mix(in oklab, var(--ui) 82%, #ffffff); }
-.launch-play:focus-visible, .launch-own:focus-visible { outline: 2px dashed var(--ui); outline-offset: 3px; }
+.launch-own:focus-visible { outline: 2px dashed var(--ui); outline-offset: 3px; }
 
 /* ── Drawing menu (editor header) ───────────────────────────────────────── */
 
@@ -463,21 +516,13 @@ html, body { background: var(--ui-bg); }
   flex: none;
   min-height: 36px;
   padding: 0 12px;
-  background: none;
   color: var(--ui);
-  border: 1px solid var(--ui-faint);
-  border-radius: 0;
   font: 500 14px Archivo, system-ui, sans-serif;
   cursor: pointer;
   white-space: nowrap;
 }
-.text-btn:hover { background: var(--ui-wash); }
-.text-btn:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
-.text-btn.primary { color: var(--ui-ink); background: var(--ui); border-color: var(--ui); }
-.text-btn.primary:hover { background: color-mix(in oklab, var(--ui) 82%, #ffffff); }
+.text-btn.primary { color: var(--ui-ink); }
 .text-btn:disabled { opacity: 0.5; cursor: default; }
-.text-btn:disabled:hover { background: none; }
-.text-btn.primary:disabled:hover { background: var(--ui); }
 .save-note {
   color: var(--ui-dim);
   font-size: 13px;
@@ -508,8 +553,10 @@ html, body { background: var(--ui-bg); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.text-btn.danger { color: #FF3355; border-color: #FF3355; }
-.text-btn.danger:hover { background: rgba(255, 51, 85, 0.15); }
+.text-btn.danger { color: #FF3355; --frame: #FF3355; }
+.text-btn.danger:hover:not(:disabled) { --fill: rgba(255, 51, 85, 0.15); --frame: #FF3355; }
+/* Focus keeps the red frame, so it fills too (the glow alone is faint). */
+.text-btn.danger:focus-visible { --fill: rgba(255, 51, 85, 0.15); }
 
 /* ── Play screen (the game) ─────────────────────────────────────────────── */
 
@@ -731,14 +778,11 @@ html, body { background: var(--ui-bg); }
   font: 700 22px Rajdhani, system-ui, sans-serif;
   letter-spacing: 0.02em;
   color: var(--ui-ink);
-  background: var(--ui);
-  border: 0;
   cursor: pointer;
   text-shadow: none;
+  --cut: 12px;
 }
-.term-ride:hover { background: color-mix(in oklab, var(--ui) 82%, #ffffff); }
-.term-ride:focus-visible { outline: 2px dashed var(--ui); outline-offset: 3px; }
-.term-ride:disabled { background: var(--ui-faint); cursor: default; }
+.term-ride:disabled { --fill: var(--ui-faint); --frame: var(--ui-faint); cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
   .scope .trace, .term-cursor { animation: none; }
@@ -780,14 +824,9 @@ html, body { background: var(--ui-bg); }
   padding: 0 18px;
   font: 600 15px Archivo, system-ui, sans-serif;
   color: var(--ui);
-  background: none;
-  border: 1px solid var(--ui-faint);
-  border-radius: 0;
+  --cut: 9px;
 }
-.game-menu .text-btn:hover { background: var(--ui-wash); }
-.game-menu .text-btn:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
-.game-menu .text-btn.primary { color: var(--ui-ink); background: var(--ui); border-color: var(--ui); text-shadow: none; }
-.game-menu .text-btn.primary:hover { background: color-mix(in oklab, var(--ui) 82%, #ffffff); }
+.game-menu .text-btn.primary { color: var(--ui-ink); text-shadow: none; }
 
 /* ── Ride end card (won or crashed) ──────────────────────────────────────── */
 
@@ -830,13 +869,9 @@ html, body { background: var(--ui-bg); }
   padding: 0 18px;
   font: 600 15px Archivo, system-ui, sans-serif;
   color: var(--ui);
-  background: none;
-  border: 1px solid var(--ui-faint);
-  border-radius: 0;
+  --cut: 9px;
 }
-.ride-end .text-btn:hover { background: var(--ui-wash); }
-.ride-end .text-btn:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
-.ride-end .text-btn.primary { color: var(--ui-ink); background: var(--ui); border-color: var(--ui); text-shadow: none; }
+.ride-end .text-btn.primary { color: var(--ui-ink); text-shadow: none; }
 .ride-end .stars, .ride-end .perfect { color: inherit; text-shadow: none; }
 .ride-end .perfect { font-family: Archivo, system-ui, sans-serif; letter-spacing: 0; text-transform: lowercase; }
 @media (prefers-reduced-motion: reduce) {
@@ -1226,15 +1261,29 @@ html, body { background: var(--ui-bg); }
   font: 700 26px Rajdhani, system-ui, sans-serif;
   letter-spacing: 0.04em;
   color: var(--ui-ink);
-  background: var(--ui);
-  border: 0;
   cursor: pointer;
   text-shadow: none;
-  box-shadow: 0 0 30px color-mix(in srgb, var(--ui) 45%, transparent);
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --cut: 18px;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ui) 45%, transparent));
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.entry-start:hover { transform: translateY(-2px); box-shadow: 0 0 40px color-mix(in srgb, var(--ui) 60%, transparent); }
-.entry-start:focus-visible { outline: 2px dashed var(--ui); outline-offset: 4px; }
+.entry-start:hover { transform: translateY(-2px); filter: drop-shadow(0 0 20px color-mix(in srgb, var(--ui) 60%, transparent)); }
+.entry-start:focus-visible { filter: drop-shadow(0 0 20px color-mix(in srgb, var(--ui) 60%, transparent)); }
+/* B2's ghost: the same shape outlined, offset down and right behind the
+   button. */
+.entry-start-frame { position: relative; display: inline-flex; isolation: isolate; }
+.entry-start-frame::after {
+  --cut: 18px;
+  content: "";
+  position: absolute;
+  inset: 8px -8px -8px 8px;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ui) 50%, transparent);
+  clip-path: polygon(evenodd,
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.41px) 1px, 1px calc(var(--cut) + 0.41px), 1px calc(100% - 1px), calc(100% - var(--cut) - 0.41px) calc(100% - 1px), calc(100% - 1px) calc(100% - var(--cut) - 0.41px), calc(100% - 1px) 1px, calc(var(--cut) + 0.41px) 1px);
+}
 .entry-hint { font-size: 15px; color: var(--ui-dim); }
 .entry-screen:focus { outline: none; }
 /* Short windows (landscape phones): the title, start and footer only. */
