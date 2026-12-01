@@ -1147,3 +1147,102 @@ html, body { background: var(--ui-bg); }
     margin: 0;
   }
 }
+
+/* ── Entry screen (design L1, with L5's grid drifting) ───────────────────── */
+
+.entry-screen {
+  position: fixed;
+  inset: 0;
+  /* Above the editor and the game screens (100). */
+  z-index: 200;
+  /* Scrolls (rather than clipping) when it's taller than a short window. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: clamp(28px, 6vh, 56px);
+  padding: max(40px, env(safe-area-inset-top)) max(clamp(24px, 9vw, 120px), env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(clamp(24px, 9vw, 120px), env(safe-area-inset-left));
+  color: var(--ui);
+  font-family: Archivo, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 46%, color-mix(in oklab, var(--ui) 12%, #030507) 0%, var(--ui-bg) 55%, #020304 100%);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--ui) 45%, transparent);
+}
+/* The grid, drifting one cell diagonally every few seconds, under a
+   vignette so it fades toward the edges. */
+.entry-grid {
+  position: fixed;
+  inset: -80px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--ui) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--ui) 16%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 78%);
+  mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 78%);
+  animation: grid-drift 9s linear infinite;
+}
+@keyframes grid-drift { to { transform: translate(40px, 40px); } }
+.entry-scan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 44%;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ui) 55%, transparent) 20%, var(--ui) 50%, color-mix(in srgb, var(--ui) 55%, transparent) 80%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ui) 60%, transparent);
+}
+.boot-log, .entry-main, .entry-foot { position: relative; }
+.boot-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ui-dim);
+  max-width: 460px;
+}
+.boot-line { display: flex; gap: 0; white-space: nowrap; }
+.boot-dots { flex: 1; min-width: 24px; margin: 0 6px; border-bottom: 2px dotted var(--ui-faint); transform: translateY(-5px); }
+/* Each line types in (a wipe); visible by default if animations don't run. */
+.boot-line { animation: boot-type 420ms steps(18, end) backwards; }
+@keyframes boot-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.entry-main { display: flex; flex-direction: column; gap: 18px; }
+.entry-title {
+  font: 700 clamp(56px, 11vw, 96px) / 0.9 Rajdhani, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  color: color-mix(in oklab, var(--ui) 20%, #ffffff);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--ui) 75%, transparent), 0 0 2px var(--ui);
+}
+.entry-sub { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.45; max-width: 34ch; color: color-mix(in oklab, var(--ui) 55%, #ffffff); }
+.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 10px; }
+.entry-start {
+  min-height: 64px;
+  padding: 0 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 26px Rajdhani, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--ui-ink);
+  background: var(--ui);
+  border: 0;
+  cursor: pointer;
+  text-shadow: none;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--ui) 45%, transparent);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.entry-start:hover { transform: translateY(-2px); box-shadow: 0 0 40px color-mix(in srgb, var(--ui) 60%, transparent); }
+.entry-start:focus-visible { outline: 2px dashed var(--ui); outline-offset: 4px; }
+.entry-hint { font-size: 15px; color: var(--ui-dim); }
+.entry-screen:focus { outline: none; }
+/* Short windows (landscape phones): the title, start and footer only. */
+@media (max-height: 520px) { .boot-log { display: none; } }
+.entry-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13px; color: var(--ui-dim); }
+@media (pointer: coarse) { .entry-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .entry-grid, .boot-line { animation: none; }
+  .entry-start { transition: none; }
+}
