@@ -999,18 +999,52 @@ html, body { background: var(--ui-bg); }
 
 @media (max-width: 760px) {
   /* Editor: the code above the drawing, each with its share of the height. */
-  .editor-head { padding: max(8px, env(safe-area-inset-top)) 14px 8px; gap: 6px 12px; }
-  .editor-brand { font-size: 22px; }
-  .editor-label { display: none; }
-  .editor-play { min-height: 38px; font-size: 18px; padding: 0 14px; }
+  /* The editor's header, laid out for a phone and pinned while the page
+     scrolls: the name and a compact play button on top, the drawing menu
+     across the full width under them. */
+  .editor-head {
+    position: sticky;
+    top: 0;
+    /* Above the editor's own layers (CodeMirror's sticky gutter is 200). */
+    z-index: 300;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand play" "menu menu";
+    align-items: center;
+    gap: 10px 12px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    background: var(--ui-bg);
+  }
+  .editor-brand { grid-area: brand; font-size: 24px; }
+  .editor-label, .save-note, .editor-play-name { display: none; }
+  .editor-play { grid-area: play; margin: 0; min-height: 40px; font-size: 19px; padding: 0 16px; }
+  .editor-head .drawing-menu { grid-area: menu; gap: 8px; }
+  .editor-head .drawing-select { flex: 1 1 160px; min-width: 0; min-height: 42px; }
+  .editor-head .drawing-menu .text-btn { min-height: 42px; padding: 0 12px; }
+  /* With several buttons (your own drawing: new, rename, delete) the picker
+     gets the first row and the buttons share the second evenly. */
+  .editor-head .drawing-menu:has(.text-btn + .text-btn) .drawing-select { flex-basis: 100%; }
+  .editor-head .drawing-menu:has(.text-btn + .text-btn) .text-btn { flex: 1 1 0; }
+  /* The code sits above the drawing here, so its hide button points down
+     (open, like the Built-ins ▾) rather than left. */
+  .code-header .icon-btn { transform: rotate(-90deg); }
+  /* With the code hidden, the way back is a row above the drawing. */
+  .reveal-code { position: static; align-self: stretch; justify-content: flex-start; gap: 8px; min-height: 42px; padding: 0 14px; }
+  .reveal-code::after { content: "show code"; font-weight: 500; }
+  .app.code-hidden .editor-scope .scope-label { left: 18px; }
+  .app.code-hidden .error-overlay { top: 40px; }
+  .editor-head .drawing-name-input { min-height: 42px; }
   /* The editor scrolls as a page: code, then a square scope, then the
      controls under it, then the launch card. */
-  html, body { overflow: auto; height: auto; }
+  /* Only <html> scrolls: a scrolling body would also become the sticky
+     header's container, and it would never stick. */
+  html { overflow: auto; height: auto; }
+  body { overflow: visible; height: auto; }
   /* ...but not while a game screen covers the editor. */
   html:has(.game-screen), html:has(.game-screen) body { overflow: hidden; height: 100%; }
   .game-menu { overscroll-behavior: contain; }
   .app { width: 100%; height: auto; min-height: 100dvh; }
-  .editor-body { flex-direction: column; flex: none; }
+  .editor-body { flex-direction: column; flex: none; isolation: isolate; }
   .code-col {
     width: 100%;
     min-width: 0;
