@@ -1151,6 +1151,8 @@ html, body { background: var(--ui-bg); }
 /* ── Entry screen (design L1, with L5's grid drifting) ───────────────────── */
 
 .entry-screen {
+  /* Between the boot log and the title at most sizes. */
+  --horizon: 38%;
   position: fixed;
   inset: 0;
   /* Above the editor and the game screens (100). */
@@ -1166,29 +1168,26 @@ html, body { background: var(--ui-bg); }
   padding: max(40px, env(safe-area-inset-top)) max(clamp(24px, 9vw, 120px), env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(clamp(24px, 9vw, 120px), env(safe-area-inset-left));
   color: var(--ui);
   font-family: Archivo, system-ui, sans-serif;
-  background: radial-gradient(ellipse at 50% 46%, color-mix(in oklab, var(--ui) 12%, #030507) 0%, var(--ui-bg) 55%, #020304 100%);
+  /* The ride's sky: dark above, a glow rising from the horizon. */
+  background:
+    radial-gradient(ellipse 70% 22% at 50% var(--horizon), color-mix(in oklab, var(--ui) 16%, transparent) 0%, transparent 100%),
+    linear-gradient(#020304 0%, color-mix(in oklab, var(--ui) 7%, #030507) var(--horizon), #020304 calc(var(--horizon) + 1px), #020304 100%);
   text-shadow: 0 0 8px color-mix(in srgb, var(--ui) 45%, transparent);
 }
-/* The grid, drifting one cell diagonally every few seconds, under a
-   vignette so it fades toward the edges. */
-.entry-grid {
+/* The floor from the ride, drawn by entry_floor_ffi.mjs below the horizon
+   line (.entry-scan), in the screen's colour. */
+.entry-floor {
   position: fixed;
-  inset: -80px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--ui) 16%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--ui) 16%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 78%);
-  mask: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 78%);
-  animation: grid-drift 9s linear infinite;
 }
-@keyframes grid-drift { to { transform: translate(40px, 40px); } }
 .entry-scan {
   position: fixed;
   left: 0;
   right: 0;
-  top: 44%;
+  top: var(--horizon);
   height: 2px;
   pointer-events: none;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ui) 55%, transparent) 20%, var(--ui) 50%, color-mix(in srgb, var(--ui) 55%, transparent) 80%, transparent);
@@ -1243,6 +1242,6 @@ html, body { background: var(--ui-bg); }
 .entry-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13px; color: var(--ui-dim); }
 @media (pointer: coarse) { .entry-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .entry-grid, .boot-line { animation: none; }
+  .boot-line { animation: none; }
   .entry-start { transition: none; }
 }
