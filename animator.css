@@ -11,8 +11,10 @@ html, body { background: var(--ui-bg); }
 }
 
 /* ── Theme: the UI colour ────────────────────────────────────────────────
-   --ui comes from Settings (set inline on .app and each game screen); every
-   other shade is mixed from it, so one colour themes the whole app. */
+   --ui comes from Settings (set inline on .app and each game screen); the
+   other shades are mixed from it, so one colour themes the whole app.
+   --ui-dim (label text) is also set inline, from settings.dim_colour, so it
+   reads at 4.5:1 for any colour; the value here is only the cyan default. */
 
 :root { --ui: #00E5FF; }
 :root, .app, .game-screen {
