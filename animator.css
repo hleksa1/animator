@@ -64,7 +64,7 @@ html, body { background: var(--ui-bg); }
    sits over any background. A button sets --cut (corner size), --fill and
    --frame. The button itself isn't clipped, so its glow (a drop-shadow,
    which follows the painted shape) and focus ring still show. */
-.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start {
+.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start, .select-wrap {
   --cut: 7px;
   --fill: transparent;
   --frame: var(--ui-faint);
@@ -73,19 +73,19 @@ html, body { background: var(--ui-bg); }
   background: none;
   border: 0;
 }
-:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::before,
-:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::after {
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start, .select-wrap)::before,
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start, .select-wrap)::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::before {
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start, .select-wrap)::before {
   background: var(--fill);
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
-:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start)::after {
+:is(.text-btn, .icon-btn, .editor-play, .launch-play, .term-ride, .entry-start, .select-wrap)::after {
   background: var(--frame);
   clip-path: polygon(evenodd,
     var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
@@ -498,15 +498,21 @@ html, body { background: var(--ui-bg); }
   min-width: 12em;
   min-height: 36px;
   padding: 0 10px;
-  background: var(--ui-bg);
+  background: none;
   color: var(--ui);
-  border: 1px solid var(--ui-faint);
+  border: 0;
   border-radius: 0;
   font: 600 16px Rajdhani, system-ui, sans-serif;
   cursor: pointer;
 }
-.drawing-select:hover { background: var(--ui-wash); }
-.drawing-select:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
+/* The chassis is drawn by the wrapper (a select can't have ::before). */
+.select-wrap:hover { --fill: var(--ui-wash); --frame: var(--ui); }
+.drawing-select:focus-visible { outline: none; }
+.select-wrap:has(.drawing-select:focus-visible) {
+  --fill: var(--ui-wash);
+  --frame: var(--ui);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ui) 80%, transparent));
+}
 .drawing-select optgroup { color: var(--ui-dim); font-style: normal; }
 .drawing-select option { color: var(--ui); }
 
