@@ -65,6 +65,11 @@ html, body { background: var(--ui-bg); }
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 72%, rgba(0, 0, 0, 0.28) 100%);
 }
+/* The neon_rider title sits in a top corner on every screen, where the
+   darker-corners vignette would dim it below the rest of the text. The
+   glitch animation gives the header its own stacking layer, so the header
+   as a whole is drawn above the overlays (they still tint the background). */
+.editor-head { position: relative; z-index: 26; }
 @keyframes wash-drift {
   0% { transform: translate(-4%, -2%) scale(1); opacity: 0.75; }
   50% { transform: translate(3%, 2%) scale(1.06); opacity: 1; }
@@ -651,6 +656,10 @@ html, body { background: var(--ui-bg); }
     radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.4) 100%);
 }
 .term, .menu-panel { animation: glitch 14s steps(1) infinite; }
+/* The menu's text sits above its wash and vignette, so text in the corners
+   (the neon_rider title above all) isn't dimmed; they shade the background. */
+.game-menu::after { z-index: 0; }
+.term, .menu-panel { position: relative; z-index: 1; }
 /* Only transform and (inherited) text-shadow change, so a glitch is a cheap
    repaint of the text, not a filter over the whole screen. */
 @keyframes glitch {
@@ -689,7 +698,9 @@ html, body { background: var(--ui-bg); }
   font-size: 34px;
   line-height: 1;
 }
-.term-sub { font-size: 15px; color: var(--ui-dim); }
+/* The tagline sits between the label shade (--ui-dim, 72% toward the
+   background) and the full UI colour: readable, but quieter than the title. */
+.term-sub { font-size: 15px; color: color-mix(in oklab, var(--ui) 87%, #030507); }
 .term-keys { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .term-key {
   min-height: 44px;
@@ -1157,8 +1168,9 @@ html, body { background: var(--ui-bg); }
   .editor-head {
     position: relative;
     /* Above the editor body (whose own layers, CodeMirror's included, stay
-       inside its isolation) but below the game screens (100). */
-    z-index: 20;
+       inside its isolation) and the wash and vignette (25), but below the
+       game screens (100). */
+    z-index: 26;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas: "brand settings play" "menu menu menu" "tabs tabs tabs";
