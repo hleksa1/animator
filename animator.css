@@ -74,6 +74,19 @@ html, body { background: var(--ui-bg); }
 .icon-btn:hover { background: var(--ui-wash); }
 .icon-btn:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
 
+/* ── Icons (the user's Feather set, icons.gleam) ─────────────────────────── */
+
+.icon { flex: none; display: inline-block; vertical-align: -0.15em; }
+.text-btn, .icon-btn, .editor-play, .launch-play, .launch-own, .term-ride { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.launch-own { justify-content: flex-start; }
+.rating-icons, .stars, .next-up { display: inline-flex; align-items: center; gap: 3px; }
+.perfect-word { margin-left: 6px; }
+.term-details .rating-icons { margin-right: 8px; }
+/* The error strip is for phones (the code tab hides the drawing's error). */
+.error-strip { display: none; }
+.next-up { gap: 5px; }
+.set-check { display: inline-flex; align-items: center; }
+
 /* ── Header ─────────────────────────────────────────────────────────────── */
 
 .editor-head {
@@ -108,6 +121,42 @@ html, body { background: var(--ui-bg); }
 }
 .editor-play:hover { background: color-mix(in oklab, var(--ui) 82%, #ffffff); }
 .editor-play:focus-visible { outline: 2px dashed var(--ui); outline-offset: 3px; }
+/* On a computer the launch card invites you in until the first ride. */
+.editor-play.until-played { display: none; }
+/* Phone-only parts of the header (shown in the small-screen rules). */
+.editor-tabs, .more-btn { display: none; }
+.editor-tab {
+  flex: 1;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ui-dim);
+  font: 600 15px Archivo, system-ui, sans-serif;
+  cursor: pointer;
+}
+.editor-tab.on { color: var(--ui); border-bottom-color: var(--ui); }
+.editor-tab:focus-visible { outline: 1px dashed var(--ui); outline-offset: -4px; }
+/* The ⋯ menu (phones): rename and delete, under the header's right edge. */
+.more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+  padding: 8px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-faint);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.more-menu .text-btn { justify-content: flex-start; min-height: 44px; }
 
 /* ── Code panel (left column) ───────────────────────────────────────────── */
 
@@ -166,8 +215,21 @@ html, body { background: var(--ui-bg); }
 }
 .reference-summary::-webkit-details-marker { display: none; }
 .reference-summary::before { content: "-- "; }
-.reference-summary::after { content: " ▸"; }
-.reference[open] .reference-summary::after { content: " ▾"; }
+/* Feather's chevron-right, as a mask so it takes the text colour; it turns
+   down when open. */
+.reference-summary::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  vertical-align: -2px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reference[open] .reference-summary::after { transform: rotate(90deg); }
 .reference-summary:hover { color: var(--ui); }
 .reference-body {
   max-height: 40vh;
@@ -295,8 +357,8 @@ html, body { background: var(--ui-bg); }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 22px;
-  padding: 10px 16px;
+  gap: 8px 18px;
+  padding: 10px 14px;
   background: color-mix(in srgb, var(--ui-bg) 88%, transparent);
   border: 1px solid var(--ui-faint);
   font-size: 14px;
@@ -305,7 +367,7 @@ html, body { background: var(--ui-bg); }
 .control { display: flex; align-items: center; gap: 10px; }
 .control-name { color: var(--ui-dim); }
 .control-value { min-width: 3.5ch; font-weight: 600; font-variant-numeric: tabular-nums; }
-.control input[type="range"] { width: clamp(90px, 12vw, 150px); accent-color: var(--ui); cursor: pointer; }
+.control input[type="range"] { width: clamp(90px, 10vw, 140px); accent-color: var(--ui); cursor: pointer; }
 .playback { display: flex; gap: 6px; }
 
 /* Until the game has been played: the card under the scope that invites you
@@ -367,7 +429,15 @@ html, body { background: var(--ui-bg); }
 }
 /* A native <select> kept native (keyboard, screen readers, mobile pickers),
    styled like the terminal. color-scheme makes the open list dark too. */
+.select-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+.select-wrap .icon { position: absolute; pointer-events: none; color: var(--ui); }
+.select-wrap .icon-folder { left: 11px; }
+.select-wrap .icon-chevron-down { right: 10px; color: var(--ui-dim); }
 .drawing-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-left: 36px !important;
+  padding-right: 32px !important;
   color-scheme: dark;
   max-width: 100%;
   min-width: 12em;
@@ -1001,72 +1071,57 @@ html, body { background: var(--ui-bg); }
 /* ── Small screens (phones, narrow tablets) ──────────────────────────────── */
 
 @media (max-width: 760px) {
-  /* Editor: the code above the drawing, each with its share of the height. */
-  /* The editor's header, laid out for a phone and pinned while the page
-     scrolls: the name and a compact play button on top, the drawing menu
-     across the full width under them. */
+  /* The phone editor (M2): the name and play on top, the drawing menu under
+     them, then tabs that show the code or the drawing, each filling the
+     screen. Nothing scrolls but the code itself. */
   .editor-head {
-    position: sticky;
-    top: 0;
-    /* Above the editor body (which keeps its own layers, CodeMirror's
-       included, inside isolation) but below the game screens (100). */
+    position: relative;
+    /* Above the editor body (whose own layers, CodeMirror's included, stay
+       inside its isolation) but below the game screens (100). */
     z-index: 20;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "brand play" "menu menu";
+    grid-template-areas: "brand play" "menu menu" "tabs tabs";
     align-items: center;
     gap: 10px 12px;
-    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
-    background: var(--ui-bg);
+    padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
   }
   .editor-brand { grid-area: brand; font-size: 24px; }
   .editor-label, .save-note, .editor-play-name { display: none; }
-  .editor-play { grid-area: play; margin: 0; min-height: 40px; font-size: 19px; padding: 0 16px; }
-  .editor-head .drawing-menu { grid-area: menu; gap: 8px; }
-  .editor-head .drawing-select { flex: 1 1 160px; min-width: 0; min-height: 42px; }
-  .editor-head .drawing-menu .text-btn { min-height: 42px; padding: 0 12px; }
-  /* With several buttons (your own drawing: new, rename, delete) the picker
-     gets the first row and the buttons share the second evenly. */
-  .editor-head .drawing-menu:has(.text-btn + .text-btn) .drawing-select { flex-basis: 100%; }
-  .editor-head .drawing-menu:has(.text-btn + .text-btn) .text-btn { flex: 1 1 0; }
-  /* The code sits above the drawing here, so its hide button points down
-     (open, like the Built-ins ▾) rather than left. */
-  .code-header .icon-btn { transform: rotate(-90deg); }
-  /* With the code hidden, the way back is a row above the drawing. */
-  .reveal-code { position: static; align-self: stretch; justify-content: flex-start; gap: 8px; min-height: 42px; padding: 0 14px; }
-  .reveal-code::after { content: "show code"; font-weight: 500; }
+  .editor-play, .editor-play.until-played { grid-area: play; display: inline-flex; margin: 0; min-height: 40px; font-size: 19px; padding: 0 16px; }
+  .editor-head .drawing-menu { grid-area: menu; flex-wrap: nowrap; gap: 8px; position: relative; }
+  .editor-head .select-wrap { flex: 1 1 auto; }
+  .editor-head .drawing-select { width: 100%; min-height: 44px; }
+  .editor-head .drawing-menu .text-btn { min-height: 44px; min-width: 44px; padding: 0 10px; justify-content: center; }
+  .editor-head .new-btn .btn-label, .editor-head .rename-btn, .editor-head .delete-btn { display: none; }
+  .editor-head .more-btn { display: inline-flex; }
+  .editor-head .drawing-name-input { min-height: 44px; }
+  .editor-tabs { grid-area: tabs; display: flex; margin: 0 calc(-1 * max(14px, env(safe-area-inset-left))); }
+
+  /* Code or drawing, by tab; the hide/show-code buttons aren't needed. */
+  .editor-body { isolation: isolate; }
+  .app.view-drawing .code-col { display: none; }
+  .app.view-code .canvas-area { display: none; }
+  .app.view-code .code-col { display: flex; width: 100%; max-width: none; min-width: 0; border-right: 0; }
+  .code-hide, .reveal-code { display: none; }
+  /* The tabs already say it's the code. */
+  .code-header { display: none; }
   .app.code-hidden .editor-scope .scope-label { left: 18px; }
   .app.code-hidden .error-overlay { top: 40px; }
-  .editor-head .drawing-name-input { min-height: 42px; }
-  /* The editor scrolls as a page: code, then a square scope, then the
-     controls under it, then the launch card. */
-  /* Only <html> scrolls: a scrolling body would also become the sticky
-     header's container, and it would never stick. */
-  html { overflow: auto; height: auto; }
-  body { overflow: visible; height: auto; }
-  /* ...but not while a game screen covers the editor. */
-  html:has(.game-screen), html:has(.game-screen) body { overflow: hidden; height: 100%; }
-  .game-menu { overscroll-behavior: contain; }
-  .app { width: 100%; height: auto; min-height: 100dvh; }
-  .editor-body { flex-direction: column; flex: none; isolation: isolate; }
-  .code-col {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    height: 46dvh;
-    border-right: 0;
-    border-bottom: 1px solid var(--ui-faint);
-  }
-  .canvas-area { flex: none; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); gap: 12px; overflow: visible; }
-  /* The scope sizes from its width here (size containment would collapse
-     an auto height), with the canvas square on top and the controls under
-     it instead of over it. */
-  .editor-scope { flex: none; flex-direction: column; container-type: inline-size; padding-bottom: 12px; }
-  .editor-scope .canvas { width: 100cqw; height: 100cqw; }
-  .controls { position: static; width: auto; margin: 0 12px; max-width: none; }
+  .canvas-area { padding: 12px 12px max(12px, env(safe-area-inset-bottom)); gap: 12px; }
   .launch-card { padding: 12px 14px; gap: 12px; }
   .launch-sub { display: none; }
   .launch-play { min-height: 52px; }
+  .game-menu { overscroll-behavior: contain; }
+  /* The playback bar goes under the drawing, not over it: the canvas
+     leaves room for it at the bottom of the scope. */
+  .editor-scope { flex-direction: column; justify-content: space-between; padding: 12px 0; }
+  .editor-scope .canvas { width: min(100cqw, calc(100cqh - 130px)); height: min(100cqw, calc(100cqh - 130px)); }
+  .controls { position: static; width: auto; margin: 0 12px; }
+  .editor-scope .scope-label { position: static; align-self: flex-start; margin-left: 16px; }
+  .app.view-code .error-strip { display: block; flex: none; max-height: 30%; margin: 0; border-bottom: 1px solid #FF3355; background: rgba(20, 4, 8, 0.92); color: #FFB3C1; }
+  /* Stars only in the phone menu's narrow column. */
+  .term-list .perfect-word { display: none; }
 
   /* Game menu: the Ride button stays pinned to the bottom of the screen
      while the list scrolls (it can't glitch here: a transform on the menu
