@@ -774,6 +774,50 @@ html, body { background: var(--ui-bg); }
   white-space: nowrap;
 }
 .term-sep::after { content: ""; flex: 1; border-top: 1px dashed var(--ui-faint); }
+/* Today's track (T-81), above the list: a framed strip. Its left part is
+   the daily's menu entry (filled when picked, like a row); [D] rides it. */
+.daily {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 10px;
+  border: 1px solid var(--ui);
+  background: var(--ui-wash);
+}
+.daily-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding: 10px 14px;
+  font: 400 15px Archivo, system-ui, sans-serif;
+  text-align: left;
+  color: var(--ui);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.daily-pick:hover { background: color-mix(in oklab, var(--ui) 22%, #030507); }
+.daily-pick:focus-visible { outline: 1px dashed var(--ui); outline-offset: -4px; }
+.daily-pick.on { background: var(--ui); color: var(--ui-ink); }
+.daily-pick.on:focus-visible { outline-color: var(--ui-ink); }
+.daily-what, .daily-stats { display: flex; flex-direction: column; min-width: 0; }
+.daily-stats { align-items: flex-end; text-align: right; }
+.daily-label, .daily-next { font-size: 13px; color: var(--ui-dim); }
+.daily-pick.on :is(.daily-label, .daily-next) { color: inherit; opacity: 0.78; }
+.daily-name {
+  font: 700 24px/1.05 Rajdhani, system-ui, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.daily-riders { font-variant-numeric: tabular-nums; }
+.daily-go { flex: none; padding: 0 16px; border-left: 1px solid var(--ui); }
+@media (max-width: 520px) {
+  .daily-stats { align-items: flex-start; text-align: left; }
+}
 .term-hint { margin-top: 12px; padding: 0 12px; font-size: 13px; color: var(--ui-dim); }
 
 /* The scope: a rounded screen with a grid and crosshairs; the course is
