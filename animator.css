@@ -797,6 +797,8 @@ html, body { background: var(--ui-bg); }
   background-position: center, center, center, center;
   background-repeat: repeat, repeat, no-repeat, no-repeat;
 }
+/* A shorter scope when the global board shares the panel. */
+.with-board .scope { height: clamp(200px, 30vh, 300px); }
 .scope svg { width: 82%; height: 82%; overflow: visible; }
 .scope .trace {
   fill: none;
@@ -1017,6 +1019,29 @@ html, body { background: var(--ui-bg); }
 .set-volume { display: flex; align-items: center; gap: 12px; justify-self: end; }
 .set-slider { width: min(220px, 40vw); accent-color: var(--ui); cursor: pointer; }
 .set-volume-num { min-width: 4ch; text-align: right; color: var(--ui-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+.set-name {
+  justify-self: end;
+  width: min(220px, 40vw);
+  padding: 4px 8px;
+  border: 1px solid var(--ui-faint);
+  background: transparent;
+  color: var(--ui);
+  font: inherit;
+  font-size: 15px;
+}
+.set-name::placeholder { color: var(--ui-dim); opacity: 0.7; }
+.set-name:focus { outline: none; border-color: var(--ui); }
+.set-name[aria-invalid="true"] { border-color: #FF3355; }
+/* The line under the name box: the rules, or what happened to the name. */
+.set-name-note {
+  margin: 2px 0 0;
+  padding: 0 12px 0 64px;
+  min-height: 18px;
+  color: var(--ui-dim);
+  font-size: 13px;
+}
+.set-name-note.refused { color: #FF3355; }
+.set-name-note.saved { color: var(--ui); }
 
 /* Inside the menu screens, tiles, ratings and key slots use its colour. */
 .game-menu .tile { background: var(--ui-bg); border-color: var(--ui-faint); }
@@ -1226,6 +1251,7 @@ html, body { background: var(--ui-bg); }
   /* Settings rows: names wrap rather than cut off, and descriptions wrap in
      a column of at most 45%, so the two never overlap. */
   .set-row { grid-template-columns: 32px minmax(0, 1fr) minmax(0, max-content); }
+  .set-name-note { padding-left: 56px; }
   .set-row .c1 { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
   .set-row .term-cell:last-child { max-width: 45vw; white-space: normal; line-height: 1.3; padding: 6px 0; }
   .set-slider { width: 28vw; }
@@ -1341,6 +1367,44 @@ html, body { background: var(--ui-bg); }
     calc(var(--cut) + 0.41px) 1px, 1px calc(var(--cut) + 0.41px), 1px calc(100% - 1px), calc(100% - var(--cut) - 0.41px) calc(100% - 1px), calc(100% - 1px) calc(100% - var(--cut) - 0.41px), calc(100% - 1px) 1px, calc(var(--cut) + 0.41px) 1px);
 }
 .entry-hint { font-size: 15px; color: var(--ui-dim); }
+/* The name step (T-75): a big name line under the title, its rules (or why
+   a name was refused), then ride / skip. */
+.entry-name-prompt { font-size: clamp(16px, 2vw, 19px); color: color-mix(in oklab, var(--ui) 55%, #ffffff); }
+.entry-name {
+  width: min(440px, 100%);
+  box-sizing: border-box;
+  padding: 2px 2px 6px;
+  font: 600 clamp(30px, 4.5vw, 40px) Rajdhani, system-ui, sans-serif;
+  color: var(--ui);
+  caret-color: var(--ui);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ui-faint);
+  border-radius: 0;
+  text-shadow: var(--ui-glow);
+  transition: border-color 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.entry-name::placeholder { color: var(--ui-faint); text-shadow: none; }
+.entry-name:focus { outline: none; border-bottom-color: var(--ui); }
+.entry-name[aria-invalid="true"] { border-bottom-color: #FF3355; }
+.entry-name-note { margin: -8px 0 0; min-height: 1.3em; font-size: 14px; color: var(--ui-dim); }
+.entry-name-note.refused { color: #FF3355; }
+.entry-skip {
+  min-height: 44px;
+  padding: 0 4px;
+  font: 500 16px Archivo, system-ui, sans-serif;
+  color: var(--ui);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.entry-skip:hover { text-decoration-thickness: 2px; }
+.entry-skip:focus-visible { outline: 2px dashed var(--ui); outline-offset: 3px; }
+.entry-main:has(.entry-name) { animation: entry-step 200ms cubic-bezier(0.25, 1, 0.5, 1); }
+@keyframes entry-step { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .entry-main:has(.entry-name) { animation: none; } .entry-name { transition: none; } }
 .entry-screen:focus { outline: none; }
 /* Short windows (landscape phones): the title, start and footer only. */
 @media (max-height: 520px) { .boot-log { display: none; } }
@@ -1350,3 +1414,93 @@ html, body { background: var(--ui-bg); }
   .boot-line { animation: none; }
   .entry-start { transition: none; }
 }
+
+/* ── Global boards (T-74) ─────────────────────────────────────────────────
+   In the menu's preview panel: the picked track's top 5 (and your row),
+   the ghost switch, and the report menu opened on a name. */
+
+.board { display: flex; flex-direction: column; gap: 6px; }
+.board-heading { margin-top: 4px; }
+.board-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.board-row, .board-gap {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 64px;
+  gap: 10px;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.board-row[data-report-name] { cursor: context-menu; }
+.board-row[data-report-name]:hover { background: var(--ui-wash); }
+.board-row.mine { background: var(--ui-wash); outline: 1px solid var(--ui-faint); outline-offset: -1px; }
+.board-rank { color: var(--ui-dim); }
+.board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-you { color: var(--ui-dim); font-size: 13px; }
+.board-time { text-align: right; }
+.board-gap { min-height: 18px; color: var(--ui-faint); }
+.board-note { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--ui-dim); }
+
+.ghost-switch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.ghost-label { margin-right: 6px; font-size: 13px; color: var(--ui-dim); }
+.ghost-option {
+  min-height: 32px;
+  padding: 0 12px;
+  font: 500 14px Archivo, system-ui, sans-serif;
+  color: var(--ui);
+  background: none;
+  border: 1px solid var(--ui-faint);
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.25, 1, 0.5, 1), border-color 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.ghost-option:hover { border-color: var(--ui); }
+.ghost-option:focus-visible { outline: 1px dashed var(--ui); outline-offset: 2px; }
+.ghost-option.on { background: var(--ui); border-color: var(--ui); color: var(--ui-ink); }
+
+/* The report menu: a small panel at the cursor (kept on screen), over a
+   see-through backdrop that closes it. Above the menu screen, below the
+   end-of-ride and entry layers. */
+.report-backdrop { position: fixed; inset: 0; z-index: 40; background: transparent; border: 0; cursor: default; }
+.report-menu {
+  position: fixed;
+  z-index: 41;
+  left: clamp(8px, var(--x), calc(100vw - 248px));
+  top: clamp(8px, var(--y), calc(100vh - 132px));
+  width: max-content;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  font: 400 14px Archivo, system-ui, sans-serif;
+  color: var(--ui);
+  animation: report-in 140ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+@keyframes report-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .report-menu { animation: none; } }
+.report-text { margin: 0; padding: 4px 6px 0; }
+.report-actions { display: flex; gap: 6px; }
+.report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--ui);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.report-btn:hover, .report-btn:focus-visible { background: var(--ui-wash); border-color: var(--ui-faint); outline: none; }
+.report-btn.danger { color: #FF3355; border-color: #FF3355; }
+.report-btn.danger:hover, .report-btn.danger:focus-visible { background: rgba(255, 51, 85, 0.15); }
+
+.ride-end-post { margin: 0; font-size: 14px; color: var(--ui-dim); }
+.ride-end-post.posted { color: var(--ui); }
+.ride-end-post.failed { color: #FF3355; }
