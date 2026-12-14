@@ -1018,7 +1018,7 @@ html, body { background: var(--ui-bg); }
 .set-picker::-webkit-color-swatch { border: 0; }
 .set-volume { display: flex; align-items: center; gap: 12px; justify-self: end; }
 .set-slider { width: min(220px, 40vw); accent-color: var(--ui); cursor: pointer; }
-.set-volume-num { min-width: 4ch; text-align: right; color: var(--ui-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+.set-volume-num { min-width: 5ch; text-align: right; color: var(--ui-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
 .set-name {
   justify-self: end;
   width: min(220px, 40vw);
@@ -1254,7 +1254,7 @@ html, body { background: var(--ui-bg); }
   .set-name-note { padding-left: 56px; }
   .set-row .c1 { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
   .set-row .term-cell:last-child { max-width: 45vw; white-space: normal; line-height: 1.3; padding: 6px 0; }
-  .set-slider { width: 28vw; }
+  .set-slider { width: 22vw; }
   .term-ride {
     position: fixed;
     left: 16px;
@@ -1504,3 +1504,88 @@ html, body { background: var(--ui-bg); }
 .ride-end-post { margin: 0; font-size: 14px; color: var(--ui-dim); }
 .ride-end-post.posted { color: var(--ui); }
 .ride-end-post.failed { color: #FF3355; }
+
+/* The player code card (T-78, mockup B): moves a player name to another
+   browser. Same layers as the report menu (backdrop 40, card 41). */
+.set-btn {
+  justify-self: end;
+  padding: 5px 10px;
+  border: 1px solid var(--ui-faint);
+  background: transparent;
+  color: var(--ui);
+  font: 600 14px Archivo, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.set-btn:hover, .set-btn:focus-visible { border-color: var(--ui); outline: none; }
+.set-btn.primary { background: var(--ui); border-color: var(--ui); color: var(--ui-ink); }
+.move-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(2, 4, 10, 0.72); border: 0; cursor: default; }
+.move-card {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px 26px 20px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  font: 400 14px Archivo, system-ui, sans-serif;
+  color: var(--ui);
+  animation: move-in 180ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+@keyframes move-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); } }
+@media (prefers-reduced-motion: reduce) { .move-card { animation: none; } }
+.move-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-dim);
+  cursor: pointer;
+}
+.move-close:hover, .move-close:focus-visible { color: var(--ui); outline: 1px solid var(--ui-faint); }
+.move-title { margin: 0 36px 4px 0; font: 700 26px/1.1 Rajdhani, system-ui, sans-serif; text-wrap: balance; overflow-wrap: anywhere; }
+.move-lede { margin: 0 0 6px; color: var(--ui-dim); line-height: 1.45; }
+.move-heading { margin: 16px 0 8px; font: 600 13px Archivo, system-ui, sans-serif; color: var(--ui-dim); }
+.move-heading label { cursor: pointer; }
+.move-line { display: flex; align-items: center; gap: 8px; }
+.move-secret {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 7px 10px;
+  border: 1px solid var(--ui-faint);
+  color: var(--ui-dim);
+  letter-spacing: 0.04em;
+}
+.move-box {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--ui-faint);
+  background: transparent;
+  color: var(--ui);
+  font: 15px Archivo, system-ui, sans-serif;
+}
+.move-box::placeholder { color: var(--ui-dim); opacity: 0.7; }
+.move-box:focus { outline: none; border-color: var(--ui); }
+.move-card .set-btn { padding: 7px 12px; }
+.move-text { margin: 8px 0 0; color: var(--ui-dim); line-height: 1.45; }
+.move-status { margin: 8px 0 0; min-height: 20px; line-height: 1.45; }
+.move-status.bad { color: #FF3355; }
+.move-status.done { color: var(--ui); font-weight: 600; }
+.move-warn { margin: 10px 0 0; color: var(--ui-dim); font-size: 13px; }
